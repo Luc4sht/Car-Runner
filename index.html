@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Moto Runner v3.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+/* ===== ESTILOS EXISTENTES ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Arial;overflow:hidden}
+#game{width:100vw;height:100vh;position:relative}
+
+/* ===== TÍTULO DO JOGO ===== */
+#gameTitle{
+  position:absolute;
+  top:70px;
+  text-align:center;
+  font-size:48px;
+  font-weight:bold;
+}
+
+/* VERSÃO 3.0 */
+#versionTag{
+  position:absolute;
+  top:50px;
+  right:60px;
+  font-size:50px;
+  color:#7F6F6F91;
+  animation:pulse 1.2s infinite;
+}
+
+/* ANIMAÇÃO PISCANDO / CRESCENDO */
+@keyframes pulse{
+  0%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.3);opacity:0.6}
+  100%{transform:scale(1);opacity:1}
+}
+
+/* HUD */
+#hud{
+  position:absolute;top:10px;left:0;width:100%;
+  display:flex;justify-content:space-between;
+  padding:0 15px;z-index:10
+}
+.hudBox{
+  background:#111;padding:8px 14px;
+  border-radius:20px;font-size:14px
+}
+
+/* SCREENS */
+.screen{
+  position:absolute;width:100%;height:100%;
+  display:flex;justify-content:center;
+  align-items:center;flex-direction:column
+}
+.hidden{display:none}
+
+/* BUTTON */
+.btn{
+  width:70%;max-width:280px;
+  padding:14px;margin:8px;
+  border:none;border-radius:30px;
+  background:#1a1a1a;color:#fff;font-size:18px;
+  cursor:pointer;
+}
+.btn:hover{background:#333;}
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* ROAD */
+#road{
+  position:absolute;
+  width:70%;
+  height:100%;
+  left:15%;
+  background:#222;
+  overflow:hidden;
+}
+.laneLine{
+  position:absolute;width:4px;height:100%;
+  background:#333;top:0
+}
+.laneLine.left{left:33.333%}
+.laneLine.right{left:66.666%}
+
+/* MOTO CUSTOMIZADA */
+#moto{
+  position:absolute;
+  bottom:90px;
+  width:42px;
+  height:70px;
+  border-radius:14px;
+  transition:left 0.15s;
+  box-shadow:0 6px 12px rgba(0,0,0,0.6);
+  overflow:hidden;
+}
+
+/* GUIDÃO */
+#moto::before{
+  content:"";
+  position:absolute;
+  top:6px;
+  left:6px;
+  width:30px;
+  height:8px;
+  background:#222;
+  border-radius:6px;
+}
+
+/* RODAS */
+#moto::after{
+  content:"";
+  position:absolute;
+  bottom:-8px;
+  left:4px;
+  width:34px;
+  height:14px;
+  background:#000;
+  border-radius:50%;
+  box-shadow:0 0 0 4px #111, 18px 0 0 4px #111;
+}
+
+/* CARROS DA IA */
+.aiCar{
+  position:absolute;
+  width:42px;
+  height:70px;
+  border-radius:14px;
+  transition:left 0.15s;
+  box-shadow:0 6px 12px rgba(0,0,0,0.6);
+  overflow:hidden;
+}
+
+/* GUIDÃO DOS CARROS DA IA */
+.aiCar::before{
+  content:"";
+  position:absolute;
+  top:6px;
+  left:6px;
+  width:30px;
+  height:8px;
+  background:#222;
+  border-radius:6px;
+}
+
+/* RODAS DOS CARROS DA IA */
+.aiCar::after{
+  content:"";
+  position:absolute;
+  bottom:-8px;
+  left:4px;
+  width:34px;
+  height:14px;
+  background:#000;
+  border-radius:50%;
+  box-shadow:0 0 0 4px #111, 18px 0 0 4px #111;
+}
+
+/* TRUCK */
+.truck{
+  position:absolute;
+  width:50px;height:90px;
+  background:#555;
+  border-radius:10px
+}
+
+/* MOEDAS */
+.roadCoin{
+  position:absolute;
+  width:24px;height:24px;
+  background:gold;
+  border-radius:50%;
+}
+
+/* PANEL */
+.panel{
+  background:#0e0e0e;
+  padding:20px;
+  border-radius:24px;
+  width:85%;
+  max-width:320px;
+  text-align:center;
+  overflow:hidden;
+}
+
+/* TABS */
+.tabBtns{
+  display:flex;
+  justify-content:space-around;
+  margin-bottom:12px;
+}
+.tabBtns button{
+  flex:1;
+  margin:0 4px;
+  background:#111;
+  border:none;
+  border-radius:12px;
+  padding:8px;
+  color:#fff;
+  font-size:16px;
+  cursor:pointer;
+}
+.tabBtns button.active{background:#333;}
+.tabContent{display:none;}
+.tabContent.active{display:block;}
+
+/* LOJA ROLÁVEL */
+#storeFeed{
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  max-height:360px;
+  padding:10px;
+  gap:12px;
+}
+
+/* ESTILOS PARA LOJA */
+.storeItem {
+  width:100%;
+  min-height:100px;
+  background:#222;
+  border-radius:16px;
+  text-align:center;
+  padding:15px;
+  margin-bottom:10px;
+  border:2px solid transparent;
+  transition:all 0.3s;
+}
+
+.storeItem:hover {
+  border-color:#444;
+  transform:translateY(-2px);
+}
+
+.storeItem p {
+  margin:5px 0;
+  font-size:16px;
+  font-weight:bold;
+}
+
+.storeItem small {
+  display:block;
+  margin:5px 0;
+  font-size:12px;
+  color:#aaa;
+}
+
+.storeItem .btn {
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  font-size:14px;
+}
+
+/* DESTAQUE PARA ITENS ÉPICOS */
+.storeItem[style*="neon"],
+.storeItem[style*="stellar"],
+.storeItem[style*="gladiator"],
+.storeItem[style*="lightning"],
+.storeItem[style*="diamond"] {
+  border:2px solid gold;
+  box-shadow:0 0 10px rgba(255,215,0,0.3);
+}
+
+/* SKIN BUTTONS COFRE */
+.skinBtn{
+  display:inline-block;
+  width:60px;height:60px;
+  margin:6px;
+  border-radius:12px;
+  cursor:pointer;
+  border:2px solid #555;
+  position:relative;
+}
+.skinBtn.selected{border:2px solid #fff;}
+
+/* CUSTOM INPUT */
+.customInput{
+  background:#111;
+  border:none;
+  border-radius:20px;
+  padding:10px;
+  width:80%;
+  margin:8px auto;
+  display:block;
+  color:#fff;
+  text-align:center;
+  font-size:16px;
+}
+.customInput::placeholder{color:#888;}
+
+/* GIRO E CÓDIGO PANEIS */
+.panelContent{
+  background:#111;
+  border-radius:20px;
+  padding:14px;
+  margin-bottom:12px;
+}
+.panelContent p{
+  margin-bottom:10px;
+}
+
+/* ===== NOVOS ESTILOS ===== */
+
+/* MODO SELECTION */
+.modeSelection {
+  text-align:center;
+  margin-top:20px;
+}
+
+.modeBtn {
+  width:90%;
+  max-width:320px;
+  padding:18px;
+  margin:12px auto;
+  display:block;
+  background:linear-gradient(145deg,#2a2a2a,#1a1a1a);
+  border:2px solid #444;
+  border-radius:20px;
+  color:white;
+  font-size:20px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+
+.modeBtn:hover {
+  background:linear-gradient(145deg,#3a3a3a,#2a2a2a);
+  transform:scale(1.02);
+}
+
+.modeDescription {
+  font-size:14px;
+  color:#aaa;
+  margin-top:5px;
+  margin-bottom:15px;
+}
+
+/* RACE HUD */
+#raceHud {
+  position:absolute;
+  top:50px;
+  left:10px;
+  background:rgba(0,0,0,0.7);
+  padding:10px;
+  border-radius:10px;
+  min-width:200px;
+  z-index:20;
+}
+
+.racePosition {
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0;
+  padding:5px 10px;
+  background:rgba(255,255,255,0.1);
+  border-radius:5px;
+}
+
+.positionPlayer {
+  background:rgba(0,100,255,0.3);
+  border-left:4px solid #08f;
+}
+
+.position1 { color:gold; font-weight:bold; }
+.position2 { color:silver; }
+.position3 { color:#cd7f32; }
+
+/* FINISH LINE */
+.finishLine {
+  position:absolute;
+  width:100%;
+  height:10px;
+  background:repeating-linear-gradient(
+    45deg,
+    white,
+    white 20px,
+    black 20px,
+    black 40px
+  );
+  z-index:5;
+}
+
+/* RACE RESULT */
+.trophyIcon {
+  display:inline-block;
+  width:30px;
+  height:30px;
+  background:gold;
+  border-radius:50%;
+  margin:0 10px;
+  position:relative;
+}
+
+.trophyIcon::after {
+  content:"🏆";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:16px;
+}
+
+.rewardDisplay {
+  margin:15px 0;
+  padding:15px;
+  background:rgba(255,215,0,0.1);
+  border-radius:15px;
+  border:2px solid gold;
+}
+
+.crownDisplay {
+  display:inline-block;
+  margin:0 5px;
+  color:gold;
+  font-weight:bold;
+}
+
+/* PASS SCREEN */
+.passContainer {
+  max-height:400px;
+  overflow-y:auto;
+  margin:20px 0;
+  padding:10px;
+  background:rgba(255,255,255,0.05);
+  border-radius:15px;
+}
+
+.passLevel {
+  background:#222;
+  margin:10px 0;
+  padding:15px;
+  border-radius:10px;
+  border-left:4px solid #444;
+}
+
+.passLevel.unlocked {
+  border-left-color:gold;
+  background:rgba(255,215,0,0.1);
+}
+
+.passLevel.current {
+  border-left-color:#08f;
+  background:rgba(0,100,255,0.1);
+}
+
+.passLevel h4 {
+  margin-bottom:5px;
+  display:flex;
+  justify-content:space-between;
+}
+
+.passProgress {
+  margin-top:10px;
+  height:8px;
+  background:#444;
+  border-radius:4px;
+  overflow:hidden;
+}
+
+.passProgressBar {
+  height:100%;
+  background:linear-gradient(90deg,#08f,#0cf);
+  width:0%;
+  transition:width 0.3s;
+}
+
+/* RACE GOAL */
+.raceGoal {
+  position:absolute;
+  top:120px;
+  right:10px;
+  background:rgba(0,0,0,0.7);
+  padding:10px 15px;
+  border-radius:10px;
+  z-index:20;
+  font-size:14px;
+  text-align:center;
+}
+
+.raceGoal span {
+  color:#0cf;
+  font-weight:bold;
+  font-size:18px;
+}
+
+/* NOVOS ESTILOS PARA ATUALIZAÇÃO */
+
+/* RANK SCREEN */
+.rankContainer {
+  max-height:400px;
+  overflow-y:auto;
+  margin:20px 0;
+  padding:10px;
+  background:rgba(255,255,255,0.05);
+  border-radius:15px;
+}
+
+.rankPatente {
+  background:#222;
+  margin:15px 0;
+  padding:20px;
+  border-radius:15px;
+  border:2px solid #444;
+  position:relative;
+  overflow:hidden;
+}
+
+.rankPatente.current {
+  border-color:#0cf;
+  background:rgba(0,200,255,0.1);
+}
+
+.rankPatente.locked {
+  opacity:0.6;
+  filter:grayscale(50%);
+}
+
+.rankPatente h4 {
+  margin:0 0 10px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.patenteBadge {
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:14px;
+  font-weight:bold;
+  margin-right:10px;
+}
+
+.bronze { background:linear-gradient(145deg,#893D00,#D15008); color:#fff; }
+.prata { background:linear-gradient(145deg,#787373,#FFFDFD); color:#FFFFFF; }
+.ouro { background:linear-gradient(145deg,#FFF900,#E0A412); color:#FFFFFF; }
+.platina { background:linear-gradient(145deg,#F015AE,#FFFFFF); color:#FFFFFF; }
+.mestre { background:linear-gradient(145deg,#000000,#CE1919); color:#fff; }
+.honrado { background:linear-gradient(145deg,#000000,#FF00D9); color:#fff; }
+
+.rankLevels {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:5px;
+  margin-top:15px;
+}
+
+.rankLevel {
+  background:#333;
+  padding:8px;
+  border-radius:8px;
+  text-align:center;
+  font-size:12px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+
+.rankLevel.unlocked {
+  background:#444;
+  border:1px solid #0cf;
+}
+
+.rankLevel.current {
+  background:#0cf;
+  color:#000;
+  font-weight:bold;
+}
+
+.rankLevel.locked {
+  background:#222;
+  color:#666;
+  cursor:not-allowed;
+}
+
+.rankLevel:hover:not(.locked) {
+  transform:translateY(-2px);
+  box-shadow:0 4px 8px rgba(0,0,0,0.3);
+}
+
+.rankRequirements {
+  margin-top:15px;
+  padding:10px;
+  background:rgba(255,255,255,0.05);
+  border-radius:10px;
+  font-size:14px;
+}
+
+.rankRequirements div {
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0;
+}
+
+/* RACE RESULT UPDATED */
+.raceResultRewards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin:20px 0;
+}
+
+.rewardCard {
+  background:#222;
+  padding:15px;
+  border-radius:15px;
+  text-align:center;
+  border:2px solid #333;
+}
+
+.rewardCard.positive { border-color:#4CAF50; }
+.rewardCard.negative { border-color:#F44336; }
+
+.rewardValue {
+  font-size:24px;
+  font-weight:bold;
+  margin:10px 0;
+}
+
+.rewardValue.positive { color:#4CAF50; }
+.rewardValue.negative { color:#F44336; }
+
+.rewardLabel {
+  font-size:12px;
+  color:#aaa;
+}
+
+/* RESET PASS BUTTON */
+.resetPassBtn {
+  background:linear-gradient(145deg,#8B0000,#FF0000);
+  color:white;
+  border:none;
+  border-radius:15px;
+  padding:12px 20px;
+  margin:15px 0;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  width:100%;
+  transition:all 0.3s;
+}
+
+.resetPassBtn:hover:not(:disabled) {
+  background:linear-gradient(145deg,#FF0000,#FF4444);
+  transform:scale(1.02);
+}
+
+.resetPassBtn:disabled {
+  opacity:0.5;
+  cursor:not-allowed;
+}
+
+/* MEDAL COUNTER */
+.medalCount {
+  display:inline-block;
+  background:gold;
+  color:#000;
+  padding:2px 8px;
+  border-radius:10px;
+  font-weight:bold;
+  margin-left:5px;
+}
+
+/* POPUP NOTIFICATION */
+.popupNotification {
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#0e0e0e;
+  padding:30px;
+  border-radius:20px;
+  border:2px solid #0cf;
+  z-index:1000;
+  min-width:300px;
+  max-width:90%;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  animation:popupIn 0.3s ease-out;
+}
+
+@keyframes popupIn {
+  0%{transform:translate(-50%,-50%) scale(0.8);opacity:0}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+
+.popupTitle {
+  font-size:24px;
+  font-weight:bold;
+  margin-bottom:15px;
+  color:#0cf;
+}
+
+.popupContent {
+  font-size:16px;
+  margin:15px 0;
+  line-height:1.5;
+}
+
+.popupReward {
+  font-size:32px;
+  margin:20px 0;
+  font-weight:bold;
+}
+
+.popupButtons {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.popupBtn {
+  flex:1;
+  padding:12px;
+  border:none;
+  border-radius:15px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.popupBtn.primary {
+  background:#0cf;
+  color:#000;
+}
+
+.popupBtn.secondary {
+  background:#333;
+  color:#fff;
+}
+
+/* VIPADM STYLES */
+.vipadm-section {
+  background:#111;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:15px;
+}
+
+.vipadm-section h4 {
+  color:#0cf;
+  margin-bottom:10px;
+  border-bottom:1px solid #333;
+  padding-bottom:5px;
+}
+
+.vipadm-stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.stat-card {
+  background:#1a1a1a;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+  border:1px solid #333;
+}
+
+.stat-value {
+  font-size:24px;
+  font-weight:bold;
+  color:#0cf;
+  margin:5px 0;
+}
+
+.stat-label {
+  font-size:12px;
+  color:#aaa;
+}
+
+.vipadm-input-group {
+  display:flex;
+  gap:10px;
+  margin:10px 0;
+}
+
+.vipadm-input-group input {
+  flex:1;
+}
+
+.vipadm-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:15px;
+}
+
+.vipadm-btn {
+  padding:8px 12px;
+  background:#222;
+  border:1px solid #444;
+  border-radius:8px;
+  color:white;
+  cursor:pointer;
+  font-size:12px;
+  flex:1;
+  min-width:120px;
+}
+
+.vipadm-btn:hover {
+  background:#333;
+}
+
+.vipadm-btn.danger {
+  background:#4a0000;
+  border-color:#ff4444;
+}
+
+.vipadm-btn.success {
+  background:#004a00;
+  border-color:#44ff44;
+}
+
+.vipadm-log {
+  background:#1a1a1a;
+  border-radius:10px;
+  padding:10px;
+  margin-top:10px;
+  max-height:200px;
+  overflow-y:auto;
+  font-size:12px;
+  font-family:monospace;
+}
+
+.log-entry {
+  padding:5px;
+  border-bottom:1px solid #333;
+  color:#aaa;
+}
+
+.log-entry.success { color:#4f4; }
+.log-entry.error { color:#f44; }
+.log-entry.warning { color:#ff4; }
+</style>
+</head>
+<body>
+<div id="game">
+
+  <div id="hud" class="hidden">
+    <div class="hudBox" id="leftHud">0 m | REC 0</div>
+    <div class="hudBox" id="rightHud">🪙 0 | 👑 0 | 🏅 0</div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu" class="screen">
+    <div id="gameTitle">
+      CAR RUNNER
+      <span id="versionTag">FINALE</span>
+    </div>
+    <button class="btn" onclick="openModeSelection()">JOGAR</button>
+    <button class="btn" onclick="openStore()">LOJA</button>
+    <button class="btn" onclick="openCofre()">COFRE</button>
+    <button class="btn" onclick="openPass()">PASSE</button>
+    <button class="btn" onclick="openRank()">RANK</button>
+    <button class="btn" onclick="checkVipadmAccess()" style="background:transparent;border:1px solid #444;color:#888;font-size:12px;">
+      ⚙️ Configurações
+    </button>
+    <div style="position:absolute;bottom:5px;font-size:12px;color:#888;">versão v3.0 última versão de grande porte</div>
+  </div>
+
+  <!-- MODE SELECTION -->
+  <div id="modeSelection" class="screen hidden">
+    <div class="panel">
+      <h3>SELECIONE O MODO</h3>
+      <div class="modeSelection">
+        <button class="modeBtn" onclick="selectMode('infinite')">
+          MODO INFINITO
+        </button>
+        <div class="modeDescription">
+          Corra o máximo que puder, desvie dos caminhões e colete moedas!
+        </div>
+        
+        <button class="modeBtn" onclick="selectMode('race')">
+          MODO CORRIDA
+        </button>
+        <div class="modeDescription">
+          Corra contra 3 oponentes, seja o primeiro a chegar na linha de chegada!
+        </div>
+      </div>
+      <button class="btn" onclick="backMenu()">VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- STORE -->
+  <div id="store" class="screen hidden">
+    <div class="panel">
+      <h3>LOJA</h3>
+      <div class="tabBtns">
+        <button class="active" onclick="openTab('feed')">Loja</button>
+        <button onclick="openTab('code')">Código</button>
+      </div>
+
+      <div id="feed" class="tabContent active">
+        <div id="storeFeed"></div>
+      </div>
+
+      <div id="code" class="tabContent">
+        <div class="panelContent">
+          <p>Resgatar código:</p>
+          <input id="codeInput" class="customInput" placeholder="Digite o código">
+          <button class="btn" onclick="redeemCode()">Resgatar</button>
+        </div>
+      </div>
+
+      <button class="btn" onclick="backMenu()">VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- COFRE -->
+  <div id="cofre" class="screen hidden">
+    <div class="panel">
+      <h3>COFRE</h3>
+      <div id="cofreSkins"></div>
+      <button class="btn" onclick="backMenu()">VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- PASSE -->
+  <div id="passScreen" class="screen hidden">
+    <div class="panel">
+      <h3>PASSE DE CORRIDA</h3>
+      <div class="passContainer" id="passLevels"></div>
+      <button class="btn" onclick="backMenu()">VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- RANK -->
+  <div id="rankScreen" class="screen hidden">
+    <div class="panel">
+      <h3>SISTEMA DE RANK</h3>
+      <div class="rankContainer" id="rankContent"></div>
+      <button class="btn" onclick="backMenu()">VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="road" class="hidden">
+    <div class="laneLine left"></div>
+    <div class="laneLine right"></div>
+    <div id="moto"></div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="gameOver" class="screen hidden">
+    <h2>GAME OVER</h2>
+    <p id="finalScore"></p>
+    <button class="btn" onclick="backMenu()">VOLTAR</button>
+  </div>
+
+  <!-- RACE RESULT -->
+  <div id="raceResult" class="screen hidden">
+    <div class="panel">
+      <h2>FIM DA CORRIDA!</h2>
+      <div id="raceFinalPosition"></div>
+      <div id="raceReward" class="raceResultRewards"></div>
+      <button class="btn" onclick="backMenu()">VOLTAR AO MENU</button>
+    </div>
+  </div>
+
+  <!-- VIPADM LOGIN -->
+  <div id="vipadmLogin" class="screen hidden">
+    <div class="panel">
+      <h3>🔐 VIPADM - ÁREA RESTRITA</h3>
+      <div class="panelContent">
+        <p>Sistema Administrativo</p>
+        <input type="password" id="vipadmPassword" class="customInput" placeholder="Senha de administrador">
+        <button class="btn" onclick="vipadmLogin()">ENTRAR</button>
+        <small style="color:#aaa;display:block;margin-top:10px;">
+          Acesso restrito aos desenvolvedores
+        </small>
+      </div>
+      <button class="btn" onclick="backMenu()">VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- VIPADM DASHBOARD -->
+  <div id="vipadmDashboard" class="screen hidden">
+    <div class="panel" style="max-width:400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+        <h3>⚡ VIPADM DASHBOARD</h3>
+        <button class="btn" onclick="vipadmLogout()" style="width:auto;padding:8px 12px;font-size:12px;">SAIR</button>
+      </div>
+      
+      <div id="vipadmTabs" class="tabBtns">
+        <button class="active" onclick="vipadmOpenTab('stats')">ESTATÍSTICAS</button>
+        <button onclick="vipadmOpenTab('players')">JOGADORES</button>
+        <button onclick="vipadmOpenTab('rewards')">RECOMPENSAS</button>
+        <button onclick="vipadmOpenTab('system')">SISTEMA</button>
+      </div>
+      
+      <div id="vipadmContent"></div>
+      
+      <button class="btn" onclick="backMenu()">VOLTAR AO MENU</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===== CONSTANTES E CONFIGURAÇÕES ===== */
+
+// SKINS POR RARIDADE
+const SKINS_BY_RARITY = {
+  comum: [
+    {color:"red", name:"Vermelho Básico", price:0, default:true},
+    {color:"blue", name:"Azul Celeste", price:100},
+    {color:"green", name:"Verde Floresta", price:150}
+  ],
+  rara: [
+    {color:"yellow", name:"Amarelo Ouro", price:200},
+    {color:"purple", name:"Roxo Real", price:250},
+    {color:"black", name:"Preto Profundo", price:300}
+  ],
+  épica: [
+    {color:"neon", name:"Ciano Neon", price:0, passLevel:10},
+    {color:"stellar", name:"Rosa Estelar", price:0, passLevel:20},
+    {color:"gladiator", name:"Laranja Gladiador", price:0, passLevel:30},
+    {color:"lightning", name:"Amarelo Raio", price:0, passLevel:40},
+    {color:"diamond", name:"Branco Diamante", price:0, passLevel:50}
+  ]
+};
+
+// SKINS DO PASSE
+const PASS_SKINS = {
+  10: {name:"neon", color:"#0ff", title:"Neon Ciano"},
+  20: {name:"stellar", color:"#f0f", title:"Rosa Estelar"},
+  30: {name:"gladiator", color:"#fa0", title:"Laranja Gladiador"},
+  40: {name:"lightning", color:"#ff0", title:"Amarelo Raio"},
+  50: {name:"diamond", color:"#fff", title:"Branco Diamante"}
+};
+
+// SISTEMA DE RANK
+const RANK_SYSTEM = {
+  BRONZE: {levels:5, medalhasPorNivel:1, moedasPorNivel:250, color:"bronze"},
+  PRATA: {levels:5, medalhasPorNivel:1, moedasPorNivel:500, color:"prata"},
+  OURO: {levels:10, medalhasPorNivel:2, moedasPorNivel:1500, color:"ouro"},
+  PLATINA: {levels:15, medalhasPorNivel:2, moedasPorNivel:3000, color:"platina"},
+  MESTRE: {levels:30, medalhasPorNivel:3, moedasPorNivel:5000, color:"mestre"},
+  HONRADO: {levels:100, medalhasPorNivel:5, moedasPorNivel:5000, color:"honrado"}
+};
+
+const RANK_ORDER = ["BRONZE","PRATA","OURO","PLATINA","MESTRE","HONRADO"];
+
+// SISTEMA VIPADM
+const VIPADM_PASSWORD = "admin123";
+const VIPADM_SESSION_KEY = "vipadm_session";
+
+/* ===== ESTADO GLOBAL ===== */
+let savedSkins = JSON.parse(localStorage.getItem("skins"));
+if(!Array.isArray(savedSkins)) savedSkins = [];
+if(!savedSkins.includes("red")) savedSkins.unshift("red");
+
+const state = {
+  record: Number(localStorage.getItem("record")) || 0,
+  coins: Number(localStorage.getItem("coins")) || 0,
+  skin: localStorage.getItem("skin") || "red",
+  skins: savedSkins,
+  codeUsed: localStorage.getItem("codeUsed")==="1",
+  mode: localStorage.getItem("mode") || "infinite",
+  trophies: Number(localStorage.getItem("trophies")) || 0,
+  passLevel: Number(localStorage.getItem("passLevel")) || 1,
+  passCrowns: Number(localStorage.getItem("passCrowns")) || 0,
+  medalhas: Number(localStorage.getItem("medalhas")) || 0,
+  rank: JSON.parse(localStorage.getItem("rank")) || {
+    patente: "BRONZE",
+    nivel: 1,
+    progresso: 0
+  },
+  vipadmLogs: JSON.parse(localStorage.getItem("vipadmLogs")) || [],
+  vipadmActions: JSON.parse(localStorage.getItem("vipadmActions")) || []
+};
+
+function save(){
+  localStorage.setItem("record",state.record);
+  localStorage.setItem("coins",state.coins);
+  localStorage.setItem("skin",state.skin);
+  localStorage.setItem("skins",JSON.stringify(state.skins));
+  localStorage.setItem("codeUsed",state.codeUsed?"1":"0");
+  localStorage.setItem("mode",state.mode);
+  localStorage.setItem("trophies",state.trophies);
+  localStorage.setItem("passLevel",state.passLevel);
+  localStorage.setItem("passCrowns",state.passCrowns);
+  localStorage.setItem("medalhas",state.medalhas);
+  localStorage.setItem("rank",JSON.stringify(state.rank));
+  localStorage.setItem("vipadmLogs",JSON.stringify(state.vipadmLogs));
+  localStorage.setItem("vipadmActions",JSON.stringify(state.vipadmActions));
+}
+
+/* ===== GAME BASE ===== */
+let meters = 0;
+let speed = 5;
+const speedMax = 12;
+const speedIncrement = 0.5;
+
+let playing = false;
+let lane = 1;
+let laneX = [];
+let trucks = [];
+let coinsOnRoad = [];
+let spawnInterval = null;
+let rafId = null;
+
+// VARIÁVEIS MODO CORRIDA
+let aiCars = [];
+let raceFinished = false;
+const RACE_DISTANCE = 10000;
+const AI_COUNT = 3;
+let finishLineElement = null;
+
+const road = document.getElementById("road");
+const moto = document.getElementById("moto");
+const hud = document.getElementById("hud");
+const leftHud = document.getElementById("leftHud");
+const rightHud = document.getElementById("rightHud");
+
+/* ===== SISTEMA DE POPUP ===== */
+function showPopup(title, content, reward = null, callback = null){
+  const popup = document.createElement("div");
+  popup.className = "popupNotification";
+  popup.innerHTML = `
+    <div class="popupTitle">${title}</div>
+    <div class="popupContent">${content}</div>
+    ${reward ? `<div class="popupReward">${reward}</div>` : ''}
+    <div class="popupButtons">
+      <button class="popupBtn primary" onclick="closePopup(this)">OK</button>
+    </div>
+  `;
+  
+  document.getElementById("game").appendChild(popup);
+  
+  if(callback){
+    popup.querySelector(".popupBtn.primary").onclick = function(){
+      closePopup(this);
+      callback();
+    };
+  }
+}
+
+function closePopup(btn){
+  const popup = btn.closest(".popupNotification");
+  if(popup){
+    popup.style.animation = "popupIn 0.3s ease-out reverse";
+    setTimeout(() => popup.remove(), 300);
+  }
+}
+
+/* ===== FUNÇÕES DO RANK ===== */
+function openRank(){
+  hideAll();
+  document.getElementById("rankScreen").classList.remove("hidden");
+  renderRank();
+}
+
+function renderRank(){
+  const container = document.getElementById("rankContent");
+  container.innerHTML = "";
+  
+  // Status atual
+  const currentRank = state.rank;
+  const rankInfo = RANK_SYSTEM[currentRank.patente];
+  const medalhasParaProximo = rankInfo.medalhasPorNivel;
+  const moedasParaProximo = rankInfo.moedasPorNivel;
+  const podeSubir = state.medalhas >= medalhasParaProximo && state.coins >= moedasParaProximo;
+  
+  container.innerHTML += `
+    <div class="rankPatente current">
+      <h4>
+        <span>
+          <span class="patenteBadge ${rankInfo.color}">${currentRank.patente}</span>
+          Nível ${currentRank.nivel}/${rankInfo.levels}
+        </span>
+        <span>🏅 ${state.medalhas}</span>
+      </h4>
+      <div class="rankRequirements">
+        <div>
+          <span>Medalhas para próximo nível:</span>
+          <span>${state.medalhas}/${medalhasParaProximo}</span>
+        </div>
+        <div>
+          <span>Moedas necessárias:</span>
+          <span>${state.coins}/${moedasParaProximo}🪙</span>
+        </div>
+      </div>
+      <button class="btn" onclick="subirNivelRank()" ${podeSubir ? '' : 'disabled'}>
+        ${podeSubir ? `SUBIR PARA NÍVEL ${currentRank.nivel+1} (${moedasParaProximo}🪙)` : 'RECURSOS INSUFICIENTES'}
+      </button>
+    </div>
+  `;
+  
+  // Próximas patentes
+  const currentIndex = RANK_ORDER.indexOf(currentRank.patente);
+  
+  for(let i = currentIndex + 1; i < RANK_ORDER.length; i++){
+    const patente = RANK_ORDER[i];
+    const info = RANK_SYSTEM[patente];
+    const isLocked = i > currentIndex;
+    
+    container.innerHTML += `
+      <div class="rankPatente ${isLocked ? 'locked' : ''}">
+        <h4>
+          <span class="patenteBadge ${info.color}">${patente}</span>
+          <span>Níveis: ${info.levels}</span>
+        </h4>
+        <div class="rankRequirements">
+          <div>
+            <span>Medalhas por nível:</span>
+            <span>${info.medalhasPorNivel}🏅</span>
+          </div>
+          <div>
+            <span>Moedas por nível:</span>
+            <span>${info.moedasPorNivel}🪙</span>
+          </div>
+        </div>
+        <div class="rankLevels">
+          ${Array.from({length: Math.min(5, info.levels)}, (_, j) => 
+            `<div class="rankLevel locked">${j+1}</div>`
+          ).join('')}
+          ${info.levels > 5 ? `<div class="rankLevel locked">+${info.levels-5}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function subirNivelRank(){
+  const currentRank = state.rank;
+  const rankInfo = RANK_SYSTEM[currentRank.patente];
+  
+  // Verificar requisitos
+  if(state.medalhas < rankInfo.medalhasPorNivel){
+    showPopup("Recursos Insuficientes", "Você não tem medalhas suficientes para subir de nível!");
+    return;
+  }
+  
+  if(state.coins < rankInfo.moedasPorNivel){
+    showPopup("Recursos Insuficientes", "Você não tem moedas suficientes para subir de nível!");
+    return;
+  }
+  
+  // Verificar se chegou no nível máximo da patente
+  if(currentRank.nivel >= rankInfo.levels){
+    // Tentar subir de patente
+    const nextPatenteIndex = RANK_ORDER.indexOf(currentRank.patente) + 1;
+    if(nextPatenteIndex >= RANK_ORDER.length){
+      showPopup("Rank Máximo", "Você já alcançou o rank máximo!");
+      return;
+    }
+    
+    // Subir patente
+    const nextPatente = RANK_ORDER[nextPatenteIndex];
+    state.rank = {
+      patente: nextPatente,
+      nivel: 1,
+      progresso: 0
+    };
+    
+    showPopup(
+      "🎉 NOVA PATENTE!",
+      `Parabéns! Você alcançou a patente ${nextPatente}!`,
+      `🏆 ${nextPatente}`
+    );
+  } else {
+    // Subir nível dentro da patente
+    state.rank.nivel++;
+    state.medalhas -= rankInfo.medalhasPorNivel;
+    state.coins -= rankInfo.moedasPorNivel;
+    
+    showPopup(
+      "📈 Nível Aumentado!",
+      `Você subiu para o nível ${state.rank.nivel} no rank ${currentRank.patente}!`,
+      `🏅 -${rankInfo.medalhasPorNivel} | 🪙 -${rankInfo.moedasPorNivel}`
+    );
+  }
+  
+  save();
+  renderRank();
+  updateHUD();
+}
+
+/* ===== SISTEMA DE RESULTADO DA CORRIDA ===== */
+function calculateRaceRewards(position){
+  let medalhas = 0;
+  let coroas = 0;
+  
+  switch(position){
+    case 1: // 🥇 1º lugar
+      medalhas = 2;
+      coroas = 8;
+      break;
+    case 2: // 🥈 2º lugar
+      medalhas = 1;
+      coroas = 5;
+      break;
+    case 3: // 🥉 3º lugar
+      medalhas = -1;
+      coroas = 3;
+      break;
+    default: // 🟥 4º lugar
+      medalhas = -1;
+      coroas = 1;
+  }
+  
+  // Aplicar regras de não-negatividade
+  const medalhasFinal = Math.max(0, state.medalhas + medalhas);
+  const coroasFinal = Math.max(0, state.trophies + coroas);
+  
+  // Calcular diferenças reais
+  const medalhasGanhas = medalhasFinal - state.medalhas;
+  const coroasGanhas = coroasFinal - state.trophies;
+  
+  // Atualizar estado
+  state.medalhas = medalhasFinal;
+  state.trophies = coroasFinal;
+  
+  return {medalhas: medalhasGanhas, coroas: coroasGanhas, posicao: position};
+}
+
+/* ===== FUNÇÕES DO PASSE ===== */
+function openPass(){
+  hideAll();
+  document.getElementById("passScreen").classList.remove("hidden");
+  renderPass();
+}
+
+function getPassRewards(level){
+  if(PASS_SKINS[level]){
+    const skin = PASS_SKINS[level];
+    return `🎁 Skin ${skin.title}`;
+  }
+  
+  if(level % 5 === 0) return `🪙 ${level * 10} moedas`;
+  if(level % 2 === 0) return "🪙 150 moedas";
+  return " 🪙 100 moedas";
+}
+
+function updatePassProgress(coroasGanhas){
+  if(coroasGanhas <= 0) return;
+  
+  let previousLevel = state.passLevel;
+  state.passCrowns += coroasGanhas;
+  
+  // Subir de nível enquanto tiver coroas suficientes
+  while(state.passCrowns >= 10 && state.passLevel < 50){
+    state.passLevel++;
+    state.passCrowns -= 10;
+    
+    // Dar recompensa do nível
+    givePassReward(state.passLevel);
+  }
+  
+  save();
+}
+
+function givePassReward(level){
+  // Dar skin se for nível de skin
+  if(PASS_SKINS[level]){
+    const skin = PASS_SKINS[level];
+    if(!state.skins.includes(skin.name)){
+      state.skins.push(skin.name);
+      showPopup(
+        "🎁 NOVA SKIN DESBLOQUEADA!",
+        `Nível ${level} do passe alcançado!`,
+        `Skin: ${skin.title}`
+      );
+    }
+  }
+  
+  // Dar moedas
+  let moedasGanhas = 0;
+  if(level % 5 === 0){
+    moedasGanhas = level * 10;
+  } else if(level % 2 === 0){
+    moedasGanhas = 150;
+  } else {
+    moedasGanhas = 100;
+  }
+  
+  if(moedasGanhas > 0){
+    state.coins += moedasGanhas;
+    showPopup(
+      "🪙 RECOMPENSA DO PASSE",
+      `Nível ${level} alcançado!`,
+      `+${moedasGanhas} moedas`
+    );
+  }
+}
+
+function renderPass(){
+  const container = document.getElementById("passLevels");
+  container.innerHTML = "";
+  
+  // Barra de progresso
+  const progressPercent = (state.passCrowns / 10) * 100;
+  container.innerHTML += `
+    <div style="text-align:center;margin-bottom:20px;">
+      <h4>NÍVEL ${state.passLevel}/50</h4>
+      <div class="passProgress">
+        <div class="passProgressBar" style="width:${progressPercent}%"></div>
+      </div>
+      <div style="margin-top:5px;font-size:14px;color:#aaa;">
+        ${state.passCrowns}/10 coroas para o próximo nível
+      </div>
+    </div>
+  `;
+  
+  // Botão de reset (apenas no nível 50)
+  if(state.passLevel >= 50){
+    container.innerHTML += `
+      <button class="resetPassBtn" onclick="resetPass()" ${state.coins >= 700 ? '' : 'disabled'}>
+        🔄 REINICIAR PASSE -700🪙
+      </button>
+      <small style="color:#aaa;display:block;margin-bottom:20px;">
+        Reinicie o passe para ganhar as recompensas novamente!
+      </small>
+    `;
+  }
+  
+  // Mostrar próximos níveis
+  const startLevel = Math.max(1, state.passLevel - 4);
+  for(let i = startLevel; i <= Math.min(state.passLevel + 5, 50); i++){
+    const levelDiv = document.createElement("div");
+    levelDiv.className = `passLevel ${i === state.passLevel ? 'current' : ''} ${i < state.passLevel ? 'unlocked' : ''}`;
+    
+    const rewards = getPassRewards(i);
+    levelDiv.innerHTML = `
+      <h4>
+        <span>Nível ${i}</span>
+        ${i < state.passLevel ? '<span style="color:gold;">✓</span>' : ''}
+      </h4>
+      <div style="font-size:14px;color:#aaa;">
+        ${rewards}
+      </div>
+    `;
+    
+    container.appendChild(levelDiv);
+  }
+}
+
+function resetPass(){
+  if(state.passLevel < 50){
+    showPopup("Atenção", "Você precisa alcançar o nível 50 para reiniciar o passe!");
+    return;
+  }
+  
+  if(state.coins < 700){
+    showPopup("Moedas Insuficientes", "Você precisa de 700 moedas para reiniciar o passe!");
+    return;
+  }
+  
+  if(!confirm("Reiniciar o passe custará 700 moedas. Você perderá todo o progresso do passe, mas poderá ganhar as recompensas novamente. Confirmar?")){
+    return;
+  }
+  
+  // Pagar moedas
+  state.coins -= 700;
+  
+  // Resetar passe (mas manter coroas)
+  state.passLevel = 1;
+  // NOTA: NÃO resetar state.passCrowns - as coroas continuam!
+  
+  save();
+  showPopup("Passe Reiniciado!", "Seu passe foi reiniciado para o nível 1. Boa sorte!", "-700🪙");
+  renderPass();
+  updateHUD();
+}
+
+/* ===== FUNÇÕES DO JOGO ===== */
+function applySkin(){
+  const colors = {
+    red:"#c00", blue:"#08f", green:"#0c0", 
+    yellow:"#ff0", purple:"#a0f", black:"#111",
+    neon:"#0ff", stellar:"#f0f", gladiator:"#fa0",
+    lightning:"#ff0", diamond:"#fff"
+  };
+  
+  moto.style.background = colors[state.skin] || "#888";
+  
+  // Aplicar skins para IA
+  aiCars.forEach((ai, index) => {
+    const aiColorKeys = ["blue","green","yellow"];
+    const colorKey = aiColorKeys[index] || "red";
+    ai.element.style.background = colors[colorKey] || "#888";
+  });
+}
+
+function calcLanes(){
+  const roadWidth = road.clientWidth;
+  const laneWidth = roadWidth / 3;
+  laneX = [
+    laneWidth * 0 + laneWidth/2 - moto.offsetWidth/2,
+    laneWidth * 1 + laneWidth/2 - moto.offsetWidth/2,
+    laneWidth * 2 + laneWidth/2 - moto.offsetWidth/2
+  ];
+  updateMoto();
+}
+
+function updateMoto(){ moto.style.left = laneX[lane] + "px"; }
+
+function openModeSelection(){
+  hideAll();
+  document.getElementById("modeSelection").classList.remove("hidden");
+}
+
+function selectMode(mode){
+  state.mode = mode;
+  save();
+  startGame();
+}
+
+function startGame(){
+  hideAll();
+  road.classList.remove("hidden");
+  hud.classList.remove("hidden");
+  
+  meters = 0;
+  lane = 1;
+  speed = 5;
+  playing = true;
+  raceFinished = false;
+  aiCars = [];
+  
+  applySkin();
+  calcLanes();
+  
+  if(state.mode === 'race'){
+    createAICars();
+    createFinishLine();
+  }
+  
+  updateHUD();
+  spawnInterval = setInterval(() => { spawnTruck(); spawnCoin(); }, 1200);
+  loop();
+}
+
+function loop(){
+  if(!playing) return;
+  
+  meters += speed;
+  
+  if(state.mode === 'infinite'){
+    let newSpeed = 5 + Math.floor(meters/100) * speedIncrement;
+    if(newSpeed > speedMax) newSpeed = speedMax;
+    speed = newSpeed;
+  }
+  
+  if(meters > state.record && state.mode === 'infinite'){
+    state.record = meters;
+    save();
+  }
+  
+  updateHUD();
+  
+  if(state.mode === 'race'){
+    updateAICars(Date.now());
+    showRaceHUD();
+    checkRaceFinish(Date.now());
+  }
+  
+  moveTrucks();
+  moveCoins();
+  checkCollision();
+  
+  rafId = requestAnimationFrame(loop);
+}
+
+function spawnTruck(){
+  if(!playing) return;
+  const l = Math.floor(Math.random() * 3);
+  const el = document.createElement("div");
+  el.className = "truck";
+  el.style.left = laneX[l] + "px";
+  el.style.top = "-100px";
+  road.appendChild(el);
+  trucks.push({el, y: -100});
+}
+
+function moveTrucks(){
+  trucks.forEach(t => {
+    t.y += speed;
+    t.el.style.top = t.y + "px";
+  });
+  trucks = trucks.filter(t => {
+    if(t.y > road.clientHeight){
+      t.el.remove();
+      return false;
+    }
+    return true;
+  });
+}
+
+function checkCollision(){
+  const m = moto.getBoundingClientRect();
+  trucks.forEach(t => {
+    const r = t.el.getBoundingClientRect();
+    if(m.left < r.right && m.right > r.left && m.top < r.bottom && m.bottom > r.top){
+      if(state.mode === 'race'){
+        speed = Math.max(2, speed * 0.5);
+        moto.style.opacity = "0.5";
+        setTimeout(() => { if(moto) moto.style.opacity = "1"; }, 300);
+      } else {
+        gameOver();
+      }
+    }
+  });
+}
+
+function gameOver(){
+  playing = false;
+  cleanup();
+  hideAll();
+  document.getElementById("finalScore").innerText = `Distância: ${meters}m 
+   Recorde: ${state.record}`;
+  document.getElementById("gameOver").classList.remove("hidden");
+}
+
+function cleanup(){
+  clearInterval(spawnInterval);
+  cancelAnimationFrame(rafId);
+  trucks.forEach(t => t.el.remove());
+  trucks = [];
+  coinsOnRoad.forEach(c => c.el.remove());
+  coinsOnRoad = [];
+  aiCars.forEach(ai => ai.element.remove());
+  aiCars = [];
+  
+  const raceHud = document.getElementById("raceHud");
+  if(raceHud) raceHud.remove();
+  
+  if(finishLineElement){
+    finishLineElement.remove();
+    finishLineElement = null;
+  }
+}
+
+function spawnCoin(){
+  if(!playing) return;
+  let laneIndex = Math.floor(Math.random() * 3);
+  
+  const safeDistance = 120;
+  let attempts = 0;
+  while(attempts < 5){
+    const laneTrucks = trucks.filter(t => {
+      const tLeft = parseFloat(t.el.style.left);
+      return Math.abs(tLeft - laneX[laneIndex]) < 5 && t.y < safeDistance;
+    });
+    if(laneTrucks.length === 0) break;
+    laneIndex = Math.floor(Math.random() * 3);
+    attempts++;
+  }
+  
+  const coin = document.createElement("div");
+  coin.className = "roadCoin";
+  coin.style.left = laneX[laneIndex] + moto.offsetWidth/2 - 12 + "px";
+  coin.style.top = "-30px";
+  road.appendChild(coin);
+  coinsOnRoad.push({el: coin, y: -30, lane: laneIndex});
+}
+
+function moveCoins(){
+  coinsOnRoad.forEach(c => {
+    c.y += speed;
+    c.el.style.top = c.y + "px";
+  });
+  
+  coinsOnRoad = coinsOnRoad.filter(c => {
+    const motoRect = moto.getBoundingClientRect();
+    const coinRect = c.el.getBoundingClientRect();
+    if(motoRect.left < coinRect.right && motoRect.right > coinRect.left &&
+       motoRect.top < coinRect.bottom && motoRect.bottom > coinRect.top){
+      state.coins += 1;
+      save();
+      updateHUD();
+      c.el.remove();
+      return false;
+    }
+    if(c.y > road.clientHeight){
+      c.el.remove();
+      return false;
+    }
+    return true;
+  });
+}
+
+/* ===== MODO CORRIDA ===== */
+function createAICars(){
+  aiCars = [];
+  
+  for(let i = 0; i < AI_COUNT; i++){
+    const aiElement = document.createElement("div");
+    aiElement.className = "aiCar";
+    aiElement.style.left = laneX[i % 3] + "px";
+    aiElement.style.bottom = "90px";
+    road.appendChild(aiElement);
+    
+    aiCars.push({
+      element: aiElement,
+      lane: i % 3,
+      distance: 0,
+      speed: 4.5 + (Math.random() * 0.5),
+      lastDecisionTime: 0,
+      isStunned: false,
+      stunnedUntil: 0
+    });
+  }
+}
+
+function updateAIDecision(ai, timestamp){
+  if(timestamp - ai.lastDecisionTime < 500) return;
+  ai.lastDecisionTime = timestamp;
+  
+  const trucksInSameLane = trucks.filter(truck => {
+    const truckLane = Math.round((parseFloat(truck.el.style.left) - laneX[0]) / (laneX[1] - laneX[0]));
+    return truckLane === ai.lane && truck.y < 300 && truck.y > 0;
+  });
+  
+  if(trucksInSameLane.length > 0 && !ai.isStunned){
+    const possibleLanes = [0,1,2].filter(l => l !== ai.lane && Math.abs(l - ai.lane) <= 1);
+    if(possibleLanes.length > 0){
+      const freeLanes = possibleLanes.filter(targetLane => {
+        const trucksInTargetLane = trucks.filter(truck => {
+          const truckLane = Math.round((parseFloat(truck.el.style.left) - laneX[0]) / (laneX[1] - laneX[0]));
+          return truckLane === targetLane && truck.y < 200 && truck.y > -50;
+        });
+        return trucksInTargetLane.length === 0;
+      });
+      
+      if(freeLanes.length > 0){
+        ai.lane = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+        ai.element.style.left = laneX[ai.lane] + "px";
+      }
+    }
+  } else if(Math.random() < 0.02 && !ai.isStunned){
+    const possibleLanes = [0,1,2].filter(l => Math.abs(l - ai.lane) <= 1);
+    ai.lane = possibleLanes[Math.floor(Math.random() * possibleLanes.length)];
+    ai.element.style.left = laneX[ai.lane] + "px";
+  }
+}
+
+function updateAICars(timestamp){
+  aiCars.forEach(ai => {
+    if(ai.isStunned){
+      if(timestamp > ai.stunnedUntil){
+        ai.isStunned = false;
+        ai.speed = 4.5 + (Math.random() * 0.5);
+      } else {
+        ai.distance += ai.speed * 0.3;
+      }
+    } else {
+      ai.distance += ai.speed;
+      
+      if(ai.distance < RACE_DISTANCE * 0.5){
+        ai.speed = Math.min(ai.speed + 0.0005, 5.5);
+      } else if(ai.distance < RACE_DISTANCE * 0.8){
+        ai.speed = Math.min(ai.speed + 0.001, 6);
+      } else {
+        ai.speed = Math.min(ai.speed + 0.0015, 6.5);
+      }
+    }
+    
+    const aiRect = ai.element.getBoundingClientRect();
+    trucks.forEach(truck => {
+      const truckRect = truck.el.getBoundingClientRect();
+      if(aiRect.left < truckRect.right && aiRect.right > truckRect.left &&
+         aiRect.top < truckRect.bottom && aiRect.bottom > truckRect.top){
+        ai.isStunned = true;
+        ai.stunnedUntil = timestamp + 1000 + Math.random() * 1000;
+        ai.speed *= 0.5;
+      }
+    });
+    
+    updateAIDecision(ai, timestamp);
+  });
+}
+
+function showRaceHUD(){
+  let raceHud = document.getElementById("raceHud");
+  if(!raceHud){
+    raceHud = document.createElement("div");
+    raceHud.id = "raceHud";
+    raceHud.style.position = "absolute";
+    raceHud.style.top = "50px";
+    raceHud.style.left = "10px";
+    raceHud.style.background = "rgba(0,0,0,0.7)";
+    raceHud.style.padding = "10px";
+    raceHud.style.borderRadius = "10px";
+    raceHud.style.minWidth = "200px";
+    raceHud.style.zIndex = "20";
+    document.getElementById("game").appendChild(raceHud);
+  }
+  
+  const positions = [
+    {name: "VOCÊ", distance: meters, isPlayer: true},
+    ...aiCars.map((ai, index) => ({name: `OPONENTE ${index+1}`, distance: ai.distance, isPlayer: false}))
+  ].sort((a, b) => b.distance - a.distance);
+  
+  raceHud.innerHTML = `<div style="margin-bottom:5px;font-weight:bold;">POSIÇÕES</div>`;
+  
+  positions.forEach((pos, index) => {
+    const positionClass = `position${index + 1}`;
+    const playerClass = pos.isPlayer ? 'positionPlayer' : '';
+    raceHud.innerHTML += `
+      <div class="racePosition ${positionClass} ${playerClass}">
+        <span>${index + 1}º ${pos.name}</span>
+        <span>${Math.floor(pos.distance)}m</span>
+      </div>
+    `;
+  });
+}
+
+function createFinishLine(){
+  finishLineElement = document.createElement("div");
+  finishLineElement.className = "finishLine";
+  finishLineElement.style.top = "50px";
+  road.appendChild(finishLineElement);
+  
+  const moveFinishLine = () => {
+    if(!playing || state.mode !== 'race') return;
+    const progress = meters / RACE_DISTANCE;
+    const position = 50 + (road.clientHeight - 100) * progress;
+    finishLineElement.style.top = position + "px";
+    if(meters < RACE_DISTANCE) requestAnimationFrame(moveFinishLine);
+  };
+  moveFinishLine();
+}
+
+function checkRaceFinish(timestamp){
+  if(raceFinished) return;
+  if(meters >= RACE_DISTANCE){
+    finishRace(timestamp);
+    return;
+  }
+  aiCars.forEach(ai => {
+    if(ai.distance >= RACE_DISTANCE && !raceFinished) finishRace(timestamp);
+  });
+}
+
+function finishRace(timestamp){
+  if(raceFinished) return;
+  raceFinished = true;
+  playing = false;
+  
+  const positions = [
+    {name: "player", distance: meters},
+    ...aiCars.map((ai, index) => ({name: `ai${index}`, distance: ai.distance}))
+  ].sort((a, b) => b.distance - a.distance);
+  
+  const playerPosition = positions.findIndex(pos => pos.name === "player") + 1;
+  const rewards = calculateRaceRewards(playerPosition);
+  
+  updatePassProgress(rewards.coroas);
+  save();
+  
+  showRaceResult(playerPosition, rewards);
+}
+
+function showRaceResult(position, rewards){
+  cleanup();
+  hideAll();
+  
+  const resultScreen = document.getElementById("raceResult");
+  const positionDisplay = document.getElementById("raceFinalPosition");
+  const rewardDisplay = document.getElementById("raceReward");
+  
+  let positionText = "";
+  let positionClass = "";
+  let emoji = "";
+  
+  if(position === 1){
+    positionText = "🥇 1º LUGAR";
+    positionClass = "position1";
+    emoji = "🏆";
+  } else if(position === 2){
+    positionText = "🥈 2º LUGAR";
+    positionClass = "position2";
+    emoji = "🥈";
+  } else if(position === 3){
+    positionText = "🥉 3º LUGAR";
+    positionClass = "position3";
+    emoji = "🥉";
+  } else {
+    positionText = `${position}º LUGAR`;
+    emoji = "🔻";
+  }
+  
+  positionDisplay.innerHTML = `<h3 class="${positionClass}">${emoji} ${positionText}</h3>`;
+  positionDisplay.innerHTML += `<p>Distância percorrida: ${Math.floor(meters)}m</p>`;
+  
+  // Mostrar recompensas
+  rewardDisplay.innerHTML = `
+    <div class="rewardCard ${rewards.medalhas >= 0 ? 'positive' : 'negative'}">
+      <div class="rewardLabel">MEDALHAS</div>
+      <div class="rewardValue ${rewards.medalhas >= 0 ? 'positive' : 'negative'}">
+        ${rewards.medalhas >= 0 ? '+' : ''}${rewards.medalhas} 🏅
+      </div>
+      <div class="rewardLabel">Total: ${state.medalhas}</div>
+    </div>
+    
+    <div class="rewardCard ${rewards.coroas >= 0 ? 'positive' : 'negative'}">
+      <div class="rewardLabel">COROAS</div>
+      <div class="rewardValue ${rewards.coroas >= 0 ? 'positive' : 'negative'}">
+        ${rewards.coroas >= 0 ? '+' : ''}${rewards.coroas} 👑
+      </div>
+      <div class="rewardLabel">Total: ${state.trophies}</div>
+    </div>
+  `;
+  
+  resultScreen.classList.remove("hidden");
+}
+
+/* ===== CONTROLES ===== */
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.addEventListener("touchstart", e => {
+  if(!playing) return;
+  touchStartX = e.touches[0].clientX;
+});
+
+document.addEventListener("touchend", e => {
+  if(!playing) return;
+  touchEndX = e.changedTouches[0].clientX;
+  handleGesture();
+});
+
+function handleGesture(){
+  const diff = touchEndX - touchStartX;
+  if(Math.abs(diff) < 30) return;
+  if(diff < 0 && lane > 0) lane--;
+  if(diff > 0 && lane < 2) lane++;
+  updateMoto();
+}
+
+/* ===== MENU / STORE / COFRE ===== */
+function hideAll(){
+  document.querySelectorAll(".screen,#road").forEach(e => e.classList.add("hidden"));
+  hud.classList.add("hidden");
+  const raceHud = document.getElementById("raceHud");
+  if(raceHud) raceHud.classList.add("hidden");
+}
+
+function backMenu(){
+  cleanup();
+  hideAll();
+  document.getElementById("menu").classList.remove("hidden");
+}
+
+function openStore(){
+  hideAll();
+  document.getElementById("store").classList.remove("hidden");
+  openTab('feed');
+  populateStoreFeed();
+}
+
+function openCofre(){
+  hideAll();
+  document.getElementById("cofre").classList.remove("hidden");
+  renderCofre();
+}
+
+function openTab(id){
+  document.querySelectorAll(".tabContent").forEach(c => c.classList.remove("active"));
+  document.querySelectorAll(".tabBtns button").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  event.target.classList.add("active");
+}
+
+function populateStoreFeed(){
+  const feed = document.getElementById("storeFeed");
+  feed.innerHTML = "";
+  
+  const colors = {
+    red:"#c00", blue:"#08f", green:"#0c0", 
+    yellow:"#ff0", purple:"#a0f", black:"#111",
+    neon:"#0ff", stellar:"#f0f", gladiator:"#fa0",
+    lightning:"#ff0", diamond:"#fff"
+  };
+  
+  // Skins
+  const skinsSection = document.createElement("div");
+  skinsSection.innerHTML = `<h3 style="margin:15px 0 10px 0;color:#0cf;">SKINS</h3>`;
+  feed.appendChild(skinsSection);
+  
+  // COMUNS
+  const commonDiv = document.createElement("div");
+  commonDiv.innerHTML = `<h4 style="margin:10px 0 5px 0;color:#aaa;font-size:14px;">🏷️ COMUNS</h4>`;
+  feed.appendChild(commonDiv);
+  
+  SKINS_BY_RARITY.comum.forEach(skin => {
+    const owned = state.skins.includes(skin.color);
+    const div = createStoreItem(skin, colors[skin.color], owned);
+    feed.appendChild(div);
+  });
+  
+  // RARAS
+  const rareDiv = document.createElement("div");
+  rareDiv.innerHTML = `<h4 style="margin:20px 0 5px 0;color:#aaa;font-size:14px;">👑 RARAS</h4>`;
+  feed.appendChild(rareDiv);
+  
+  SKINS_BY_RARITY.rara.forEach(skin => {
+    const owned = state.skins.includes(skin.color);
+    const div = createStoreItem(skin, colors[skin.color], owned);
+    feed.appendChild(div);
+  });
+  
+  // ÉPICAS
+  const epicDiv = document.createElement("div");
+  epicDiv.innerHTML = `<h4 style="margin:20px 0 5px 0;color:#aaa;font-size:14px;">✨ ÉPICAS (PASSE)</h4>`;
+  feed.appendChild(epicDiv);
+  
+  SKINS_BY_RARITY.épica.forEach(skin => {
+    const unlocked = !skin.passLevel || state.passLevel >= skin.passLevel;
+    const owned = state.skins.includes(skin.color);
+    const div = document.createElement("div");
+    div.className = "storeItem";
+    div.style.background = colors[skin.color];
+    div.style.opacity = unlocked ? "1" : "0.5";
+    
+    let buttonHTML = "";
+    let statusText = "";
+    
+    if(!unlocked){
+      statusText = `<small>Nível ${skin.passLevel}+ do passe</small>`;
+      buttonHTML = `<button class="btn" disabled style="opacity:0.5;">BLOQUEADA</button>`;
+    } else if(owned){
+      statusText = `<small>✓ Adquirida</small>`;
+      buttonHTML = `<button class="btn" disabled style="opacity:0.5;">JÁ POSSUI</button>`;
+    } else {
+      buttonHTML = `<button class="btn" onclick="buySkin('${skin.color}',0)">RESGATAR</button>`;
+    }
+    
+    div.innerHTML = `
+      <p style="font-weight:bold;margin-bottom:5px;">${skin.name}</p>
+      ${statusText}
+      ${buttonHTML}
+    `;
+    
+    feed.appendChild(div);
+  });
+  
+  // NOVIDADES EM BREVE (no lugar dos boosters)
+  const comingSoon = document.createElement("div");
+  comingSoon.className = "storeItem";
+  comingSoon.style.background = "#1a1a1a";
+  comingSoon.innerHTML = `
+    <h4 style="color:#0cf;">🎮 SISTEMA DE RANK ATIVO!</h4>
+    <p>Suba de patente ganhando medalhas nas corridas!</p>
+    <small style="color:#aaa;">Novos itens em breve</small>
+  `;
+  feed.appendChild(comingSoon);
+}
+
+function createStoreItem(skin, color, owned){
+  const div = document.createElement("div");
+  div.className = "storeItem";
+  div.style.background = color;
+  
+  let buttonHTML = "";
+  let priceHTML = "";
+  
+  if(owned){
+    buttonHTML = `<button class="btn" disabled style="opacity:0.5;">JÁ POSSUI</button>`;
+  } else if(skin.price === 0){
+    buttonHTML = `<button class="btn" onclick="buySkin('${skin.color}',0)">RESGATAR</button>`;
+  } else if(state.coins < skin.price){
+    buttonHTML = `<button class="btn" disabled style="opacity:0.5;">${skin.price} 🪙</button>`;
+    priceHTML = `<small style="color:#f44;">Moedas insuficientes</small>`;
+  } else {
+    buttonHTML = `<button class="btn" onclick="buySkin('${skin.color}',${skin.price})">COMPRAR ${skin.price}🪙</button>`;
+    priceHTML = `<small>${skin.price} moedas</small>`;
+  }
+  
+  div.innerHTML = `
+    <p style="font-weight:bold;margin-bottom:5px;">${skin.name}</p>
+    ${priceHTML}
+    ${buttonHTML}
+  `;
+  
+  return div;
+}
+
+function buySkin(color, price){
+  const epicSkin = SKINS_BY_RARITY.épica.find(s => s.color === color);
+  if(epicSkin && epicSkin.passLevel){
+    if(state.passLevel < epicSkin.passLevel){
+      showPopup("Nível Insuficiente", `Esta skin requer nível ${epicSkin.passLevel} do passe!`);
+      return;
+    }
+    price = 0;
+  }
+  
+  if(state.coins < price && price > 0){
+    showPopup("Moedas Insuficientes", "Você não tem moedas suficientes para comprar esta skin!");
+    return;
+  }
+  
+  if(state.skins.includes(color)){
+    showPopup("Skin já Possuída", "Você já possui esta skin!");
+    return;
+  }
+  
+  if(price > 0) state.coins -= price;
+  state.skins.push(color);
+  state.skin = color;
+  save();
+  updateHUD();
+  renderCofre();
+  populateStoreFeed();
+  
+  showPopup(
+    "🎉 SKIN COMPRADA!",
+    `Você adquiriu a skin ${color.toUpperCase()}!`,
+    price > 0 ? `-${price}🪙` : "GRÁTIS"
+  );
+}
+
+function renderCofre(){
+  const container = document.getElementById("cofreSkins");
+  container.innerHTML = "";
+  
+  const colors = {
+    red:"#c00", blue:"#08f", green:"#0c0", 
+    yellow:"#ff0", purple:"#a0f", black:"#111",
+    neon:"#0ff", stellar:"#f0f", gladiator:"#fa0",
+    lightning:"#ff0", diamond:"#fff"
+  };
+  
+  const allSkins = [...state.skins];
+  Object.keys(PASS_SKINS).forEach(level => {
+    if(state.passLevel >= parseInt(level)){
+      const skinName = PASS_SKINS[level].name;
+      if(!allSkins.includes(skinName)) allSkins.push(skinName);
+    }
+  });
+  
+  const uniqueSkins = [...new Set(allSkins)];
+  
+  uniqueSkins.forEach(color => {
+    const btn = document.createElement("div");
+    btn.className = "skinBtn";
+    btn.style.background = colors[color] || "#888";
+    
+    const isPassSkin = Object.values(PASS_SKINS).some(s => s.name === color);
+    if(isPassSkin){
+      btn.innerHTML = `<div style="position:absolute;top:2px;right:2px;font-size:10px;color:gold;">👑</div>`;
+      btn.title = "Skin Exclusiva do Passe";
+    }
+    
+    if(state.skin === color) btn.classList.add("selected");
+    btn.onclick = () => {
+      state.skin = color;
+      save();
+      applySkin();
+      renderCofre();
+    };
+    container.appendChild(btn);
+  });
+}
+
+/* ===== CÓDIGO DE RESGATE ===== */
+function redeemCode(){
+  if(state.codeUsed){
+    showPopup("Código já Usado", "Este código já foi resgatado anteriormente!");
+    return;
+  }
+  
+  const code = document.getElementById("codeInput").value.trim().toUpperCase();
+  if(code === "RIUS"){
+    state.coins += 1000;
+    state.codeUsed = true;
+    save();
+    updateHUD();
+    showPopup(
+      "🎁 CÓDIGO RESGATADO!",
+      "Código válido! Recompensa adicionada.",
+      "+100🪙"
+    );
+    document.getElementById("codeInput").value = "";
+  } else {
+    showPopup("Código Inválido", "O código digitado não é válido. Tente novamente!");
+  }
+}
+
+/* ===== HUD UPDATE ===== */
+function updateHUD(){
+  leftHud.innerText = `${Math.floor(meters)} m ${state.mode === 'infinite' ? `| REC ${state.record}` : ''}`;
+  rightHud.innerText = `🪙 ${state.coins} | 👑 ${state.trophies} | 🏅 ${state.medalhas}`;
+}
+
+/* ===== SISTEMA VIPADM ===== */
+let vipadmClickCount = 0;
+let vipadmClickTimer = null;
+
+function checkVipadmAccess(){
+  vipadmClickCount++;
+  if(vipadmClickTimer) clearTimeout(vipadmClickTimer);
+  vipadmClickTimer = setTimeout(() => {
+    if(vipadmClickCount >= 3){
+      hideAll();
+      document.getElementById("vipadmLogin").classList.remove("hidden");
+      addVipadmLog("Tentativa de acesso ao VIPADM","info");
+    }
+    vipadmClickCount = 0;
+  },500);
+}
+
+function vipadmLogin(){
+  const password = document.getElementById("vipadmPassword").value;
+  if(password === VIPADM_PASSWORD){
+    localStorage.setItem(VIPADM_SESSION_KEY,"true");
+    hideAll();
+    document.getElementById("vipadmDashboard").classList.remove("hidden");
+    vipadmOpenTab('stats');
+    addVipadmLog("Login bem-sucedido no VIPADM","success");
+  } else {
+    showPopup("Senha Incorreta","A senha digitada não está correta!");
+    addVipadmLog("Tentativa de login com senha inválida","error");
+  }
+}
+
+function checkVipadmSession(){
+  return localStorage.getItem(VIPADM_SESSION_KEY) === "true";
+}
+
+function vipadmLogout(){
+  localStorage.removeItem(VIPADM_SESSION_KEY);
+  hideAll();
+  document.getElementById("menu").classList.remove("hidden");
+  addVipadmLog("Logout do VIPADM","info");
+}
+
+function vipadmOpenTab(tabName){
+  document.querySelectorAll("#vipadmTabs button").forEach(b => b.classList.remove("active"));
+  event.target.classList.add("active");
+  const contentDiv = document.getElementById("vipadmContent");
+  
+  switch(tabName){
+    case 'stats':
+      const totalPlayers = Object.keys(localStorage).filter(key => key.includes("record")).length;
+      const totalCoins = Array.from({length:100},(_,i)=>Number(localStorage.getItem(`player${i}_coins`))||0).reduce((a,b)=>a+b,0);
+      contentDiv.innerHTML = `
+        <div class="vipadm-section">
+          <h4>📊 ESTATÍSTICAS GERAIS</h4>
+          <div class="vipadm-stats">
+            <div class="stat-card"><div class="stat-label">JOGADORES</div><div class="stat-value">${totalPlayers}</div></div>
+            <div class="stat-card"><div class="stat-label">MOEDAS</div><div class="stat-value">${totalCoins}</div></div>
+            <div class="stat-card"><div class="stat-label">MEDALHAS</div><div class="stat-value">${state.medalhas}</div></div>
+            <div class="stat-card"><div class="stat-label">COROAS</div><div class="stat-value">${state.trophies}</div></div>
+          </div>
+        </div>
+        <div class="vipadm-section">
+          <h4>📋 ÚLTIMAS AÇÕES</h4>
+          <div class="vipadm-log">
+            ${state.vipadmLogs.slice(-10).map(log=>`
+              <div class="log-entry ${log.type}">
+                [${new Date(log.timestamp).toLocaleTimeString()}] ${log.message}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      break;
+    default:
+      contentDiv.innerHTML = `<div class="vipadm-section"><h4>🚧 EM DESENVOLVIMENTO</h4><p>Esta funcionalidade está em desenvolvimento.</p></div>`;
+  }
+}
+
+function addVipadmLog(message,type="info"){
+  const logEntry = {
+    timestamp: new Date().toISOString(),
+    message: message,
+    type: type
+  };
+  state.vipadmLogs.push(logEntry);
+  if(state.vipadmLogs.length > 100) state.vipadmLogs = state.vipadmLogs.slice(-100);
+  localStorage.setItem("vipadmLogs",JSON.stringify(state.vipadmLogs));
+}
+
+/* ===== INICIALIZAÇÃO ===== */
+// Verificar skins do passe desbloqueadas
+Object.keys(PASS_SKINS).forEach(level => {
+  if(state.passLevel >= parseInt(level)){
+    const skinName = PASS_SKINS[level].name;
+    if(!state.skins.includes(skinName)) state.skins.push(skinName);
+  }
+});
+
+applySkin();
+updateHUD();
+renderCofre();
+populateStoreFeed();
+
+// Verificar sessão VIPADM
+if(checkVipadmSession()){
+  console.log("Sessão VIPADM ativa");
+}
+</script>
+</body>
+</html>
